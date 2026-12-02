@@ -175,6 +175,8 @@ app.use(
  * http://127.0.0.1:3000
  * http://localhost:5173
  * http://127.0.0.1:5173
+ * http://localhost:5174   // 🔧 FIX: added (Vite fallback port)
+ * http://127.0.0.1:5174   // 🔧 FIX: added
  *
  * Vercel:
  *
@@ -200,6 +202,11 @@ const allowedOrigins = [
 
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+
+  // 🔧 FIX: Vite falls back to 5174 when 5173 is taken.
+  // This is the port the frontend is currently running on.
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
 
   // ----------------------------------------------------------
   // MAIN VERCEL DEPLOYMENT
@@ -278,6 +285,25 @@ const isAllowedOrigin = (origin) => {
 
   if (
     uniqueAllowedOrigins.includes(origin)
+  ) {
+    return true;
+  }
+
+  // ----------------------------------------------------------
+  // 🔧 FIX: Any localhost / 127.0.0.1 port (dev)
+  // ----------------------------------------------------------
+
+  /*
+   * Vite, CRA, Next, etc. can bind to any free port
+   * (5174, 5175, 3001, ...). Allowing any localhost port
+   * is safe because those hosts are only reachable from
+   * the user's own machine — an external attacker cannot
+   * spoof a localhost origin from a browser.
+   */
+
+  if (
+    /^http:\/\/localhost:\d+$/.test(origin) ||
+    /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
   ) {
     return true;
   }

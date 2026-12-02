@@ -369,6 +369,23 @@ const request = async (
       );
     }
 
+    // ============================================================
+    // 🔧 CORS / NETWORK DIAGNOSTIC HINT
+    // ============================================================
+    // Fires only once all retries are exhausted. Helps distinguish
+    // a real CORS problem from a generic network failure.
+    // ============================================================
+    if (isNetworkError) {
+      console.error(
+        "🌐 Network or CORS failure for:",
+        url,
+        "\n   → Most likely cause: backend CORS config missing this origin.",
+        "\n   → Fix: add this origin to `allowedOrigins` in backend/server.js.",
+        "\n   → Verify in DevTools → Network tab → look at the OPTIONS (preflight) request.",
+        "\n   → If the preflight shows 'No Access-Control-Allow-Origin', it's a backend fix — not a frontend one."
+      );
+    }
+
     console.error(
       "❌ API request failed:",
       url,

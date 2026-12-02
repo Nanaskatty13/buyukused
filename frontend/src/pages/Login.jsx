@@ -6,7 +6,6 @@
 import React, {
   useState,
   useEffect,
-  useMemo,
   useRef,
 } from "react";
 import {
@@ -43,30 +42,6 @@ console.log("🔗 Login API_URL:", API_URL);
 // Vite serves /public at root → browser URL is /assets/videos/knherovideo.mp4
 const LOGIN_VIDEO_SRC = "/assets/videos/knherovideo.mp4";
 const LOGIN_VIDEO_POSTER = "/assets/logo/hero.png"; // fallback frame
-
-// ============================================================
-// PASSWORD UTILITIES
-// ============================================================
-
-const getPasswordStrength = (pwd) => {
-  if (!pwd) {
-    return { score: 0, label: "", color: "" };
-  }
-
-  let score = 0;
-  if (pwd.length >= 8) score++;
-  if (pwd.length >= 12) score++;
-  if (pwd.length >= 16) score++;
-  if (/[a-z]/.test(pwd)) score++;
-  if (/[A-Z]/.test(pwd)) score++;
-  if (/[0-9]/.test(pwd)) score++;
-  if (/[^a-zA-Z0-9]/.test(pwd)) score++;
-
-  if (score <= 2) return { score, label: "Weak", color: "#ef4444" };
-  if (score <= 4) return { score, label: "Fair", color: "#f59e0b" };
-  if (score <= 6) return { score, label: "Good", color: "#3b82f6" };
-  return { score, label: "Strong", color: "#22c55e" };
-};
 
 // ============================================================
 // LOGIN
@@ -196,11 +171,6 @@ const Login = () => {
       setTimeout(() => playTone(400, 0.1, "sine", 0.1), 60);
     },
   };
-
-  const passwordStrength = useMemo(
-    () => getPasswordStrength(password),
-    [password]
-  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -998,47 +968,6 @@ const Login = () => {
         }
 
         /* ======================================================
-           PASSWORD STRENGTH
-        ====================================================== */
-
-        .password-strength {
-          margin-top: 8px;
-        }
-
-        .password-strength-bar {
-          display: flex;
-          gap: 3px;
-          height: 3px;
-        }
-
-        .password-strength-segment {
-          flex: 1;
-          border-radius: 2px;
-          background: rgba(255, 255, 255, 0.06);
-          transition: background 0.25s ease;
-        }
-
-        .password-strength-label {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          margin-top: 4px;
-
-          font-size: 10px;
-          font-weight: 700;
-
-          letter-spacing: 0.03em;
-          text-transform: uppercase;
-
-          color: rgba(255, 255, 255, 0.5);
-        }
-
-        .password-strength-label strong {
-          font-weight: 800;
-        }
-
-        /* ======================================================
            CAPS LOCK WARNING
         ====================================================== */
 
@@ -1548,14 +1477,6 @@ const Login = () => {
             padding: 4px 9px;
           }
 
-          .password-strength {
-            margin-top: 6px;
-          }
-
-          .password-strength-label {
-            font-size: 9px;
-          }
-
           .caps-lock-warning {
             font-size: 10px;
             padding: 3px 7px;
@@ -1974,7 +1895,6 @@ const Login = () => {
                       ? "peek-hidden"
                       : ""
                   }
-                  aria-describedby="password-strength"
                 />
 
                 <button
@@ -2025,46 +1945,6 @@ const Login = () => {
                 </button>
 
               </div>
-
-              {password && (
-                <div
-                  className="password-strength"
-                  id="password-strength"
-                  aria-live="polite"
-                >
-                  <div className="password-strength-bar">
-                    {[1, 2, 3, 4].map((segment) => {
-                      const filled =
-                        passwordStrength.score >= segment * 1.75;
-
-                      return (
-                        <span
-                          key={segment}
-                          className="password-strength-segment"
-                          style={
-                            filled
-                              ? {
-                                  background:
-                                    passwordStrength.color,
-                                }
-                              : undefined
-                          }
-                        />
-                      );
-                    })}
-                  </div>
-
-                  <div
-                    className="password-strength-label"
-                    style={{
-                      color: passwordStrength.color,
-                    }}
-                  >
-                    <span>Password strength</span>
-                    <strong>{passwordStrength.label}</strong>
-                  </div>
-                </div>
-              )}
 
               {peekHidden && !privacyMode && (
                 <small

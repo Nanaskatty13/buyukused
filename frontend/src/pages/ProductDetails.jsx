@@ -9,7 +9,7 @@ import {
   getProduct,
   updateProductWithFiles,
   getImageUrl,
-  updateProductStatus,
+  updateProductStatus,                    
   getProducts,
 } from "../services/api";
 
