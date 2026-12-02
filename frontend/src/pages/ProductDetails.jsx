@@ -9,7 +9,7 @@ import {
   getProduct,
   updateProductWithFiles,
   getImageUrl,
-  updateProductStatus,                    
+  updateProductStatus,
   getProducts,
 } from "../services/api";
 
@@ -1410,17 +1410,21 @@ const ProductDetails = () => {
           }
 
           /* ═══════════════════════════════════════════════════════
-             WhatsApp-style chat modal — BASE (desktop/tablet)
+             WHATSAPP-STYLE CHAT MODAL — RESPONSIVE TO ALL PHONES
              ═══════════════════════════════════════════════════════ */
           .wa-chat-overlay {
-            position: fixed; inset: 0;
+            position: fixed;
+            inset: 0;
             background: rgba(11, 20, 26, 0.85);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             z-index: 10000;
             padding: 16px;
             animation: wa-fade-in 0.15s ease;
+            overscroll-behavior: contain;
           }
           @keyframes wa-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1436,12 +1440,14 @@ const ProductDetails = () => {
             overflow: hidden;
             box-shadow: 0 24px 80px rgba(0,0,0,0.5);
             animation: wa-slide-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            overscroll-behavior: contain;
           }
           @keyframes wa-slide-up {
             from { opacity: 0; transform: translateY(20px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
           }
 
+          /* ─── HEADER with explicit X close button ─────────── */
           .wa-chat-header {
             flex-shrink: 0;
             background: #075e54;
@@ -1451,27 +1457,57 @@ const ProductDetails = () => {
             align-items: center;
             gap: 10px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-height: 56px;
+            box-sizing: border-box;
           }
-          .wa-chat-back-btn {
-            background: transparent;
-            border: none;
+
+          /* ── TOP-LEFT CLOSE BUTTON ──────────────────────── */
+          .wa-chat-close-btn {
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.28);
             color: #ffffff;
             cursor: pointer;
-            width: 36px; height: 36px;
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            min-height: 38px;
             border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 17px;
-            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            padding: 0;
+            margin: 0;
             flex-shrink: 0;
+            transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
           }
-          .wa-chat-back-btn:hover { background: rgba(255,255,255,0.12); }
+          .wa-chat-close-btn:hover {
+            background: rgba(255,255,255,0.26);
+            border-color: rgba(255,255,255,0.5);
+          }
+          .wa-chat-close-btn:active {
+            transform: scale(0.92);
+            background: rgba(255,255,255,0.32);
+          }
+          .wa-chat-close-btn svg,
+          .wa-chat-close-btn i {
+            display: block;
+            pointer-events: none;
+          }
 
           .wa-chat-avatar {
-            width: 40px; height: 40px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             background: rgba(255,255,255,0.22);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
             flex-shrink: 0;
             overflow: hidden;
             border: 1.5px solid rgba(255,255,255,0.3);
@@ -1488,13 +1524,15 @@ const ProductDetails = () => {
               radial-gradient(circle at 60px 60px, rgba(0,0,0,0.025) 1px, transparent 1.5px);
             background-size: 40px 40px, 40px 40px;
             overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             scroll-behavior: smooth;
           }
           .wa-chat-body::-webkit-scrollbar { width: 6px; }
           .wa-chat-body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 3px; }
 
           .wa-date-divider {
-            display: flex; justify-content: center;
+            display: flex;
+            justify-content: center;
             margin: 12px 0 8px;
           }
           .wa-date-divider > span {
@@ -1585,7 +1623,8 @@ const ProductDetails = () => {
           .wa-chat-input::placeholder { color: #8696a0; }
 
           .wa-send-btn {
-            width: 42px; height: 42px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             background: #25d366;
             color: #ffffff;
@@ -1615,19 +1654,50 @@ const ProductDetails = () => {
             gap: 6px;
           }
 
-          @media (max-width: 600px) {
-            .wa-chat-overlay { padding: 0; align-items: stretch; justify-content: stretch; }
+          /* ═══════════════════════════════════════════════════
+             PHONE RESPONSIVE — ALL SCREENS FIT PROPERLY
+             ═══════════════════════════════════════════════════ */
+
+          /* ─── Tablets ──────────────────────────────────── */
+          @media (min-width: 601px) and (max-width: 1024px) {
             .wa-chat-modal {
-              width: 100%; max-width: 100%;
-              height: 100vh; height: 100dvh;
-              max-height: 100vh; max-height: 100dvh;
-              border-radius: 0; margin: 0;
+              max-width: 560px;
+              height: min(600px, 76dvh);
+              max-height: min(600px, 76dvh);
+            }
+          }
+
+          /* ─── All phones (portrait + landscape) ────────── */
+          @media (max-width: 600px) {
+            .wa-chat-overlay {
+              padding: 0;
+              align-items: stretch;
+              justify-content: stretch;
+            }
+            .wa-chat-modal {
+              width: 100vw;
+              max-width: 100vw;
+              height: 100vh;
+              height: 100dvh;
+              max-height: 100vh;
+              max-height: 100dvh;
+              border-radius: 0;
+              margin: 0;
+              animation: none;
             }
             .wa-chat-header {
               padding-top: calc(10px + env(safe-area-inset-top, 0px));
               padding-bottom: 10px;
               padding-left: calc(12px + env(safe-area-inset-left, 0px));
               padding-right: calc(12px + env(safe-area-inset-right, 0px));
+              min-height: calc(56px + env(safe-area-inset-top, 0px));
+            }
+            .wa-chat-close-btn {
+              width: 44px;
+              height: 44px;
+              min-width: 44px;
+              min-height: 44px;
+              font-size: 20px;
             }
             .wa-chat-body { padding: 10px 8px; }
             .wa-chat-composer {
@@ -1640,91 +1710,178 @@ const ProductDetails = () => {
             .wa-chat-input {
               font-size: 16px;
               padding: 8px 12px;
-              min-height: 36px;
+              min-height: 38px;
               max-height: 90px;
               line-height: 20px;
             }
-            .wa-send-btn { width: 40px; height: 40px; font-size: 15px; }
+            .wa-send-btn { width: 42px; height: 42px; font-size: 15px; }
             .wa-bubble { max-width: 82%; font-size: 14px; }
-            .wa-chat-avatar { width: 36px; height: 36px; font-size: 14px; }
-            .wa-chat-back-btn { width: 34px; height: 34px; font-size: 16px; }
+            .wa-chat-avatar { width: 38px; height: 38px; font-size: 15px; }
             .wa-error-banner { font-size: 11.5px; padding: 5px 12px; }
           }
-          @media (max-width: 380px) {
+
+          /* ─── Small phones (iPhone SE, 6/7/8, etc.) ───── */
+          @media (max-width: 400px) {
             .wa-chat-header {
               padding-top: calc(8px + env(safe-area-inset-top, 0px));
               padding-bottom: 8px;
               padding-left: calc(8px + env(safe-area-inset-left, 0px));
               padding-right: calc(8px + env(safe-area-inset-right, 0px));
               gap: 6px;
+              min-height: calc(52px + env(safe-area-inset-top, 0px));
             }
-            .wa-chat-body { padding: 8px 4px; }
+            .wa-chat-close-btn {
+              width: 42px;
+              height: 42px;
+              min-width: 42px;
+              min-height: 42px;
+              font-size: 19px;
+            }
+            .wa-chat-avatar { width: 34px; height: 34px; font-size: 14px; }
+            .wa-chat-body { padding: 8px 6px; }
+            .wa-chat-input { padding: 8px 11px; min-height: 36px; font-size: 16px; }
+            .wa-send-btn { width: 40px; height: 40px; font-size: 14px; }
+            .wa-bubble { max-width: 86%; font-size: 13.5px; }
+            .wa-date-divider > span { font-size: 10.5px; padding: 4px 10px; }
+          }
+
+          /* ─── Very small phones (older Androids, 320px) ── */
+          @media (max-width: 340px) {
+            .wa-chat-header {
+              padding-top: calc(7px + env(safe-area-inset-top, 0px));
+              padding-bottom: 7px;
+              padding-left: calc(6px + env(safe-area-inset-left, 0px));
+              padding-right: calc(6px + env(safe-area-inset-right, 0px));
+              gap: 5px;
+              min-height: calc(48px + env(safe-area-inset-top, 0px));
+            }
+            .wa-chat-close-btn {
+              width: 40px;
+              height: 40px;
+              min-width: 40px;
+              min-height: 40px;
+              font-size: 18px;
+            }
+            .wa-chat-avatar { width: 30px; height: 30px; font-size: 13px; }
+            .wa-chat-body { padding: 6px 4px; }
             .wa-chat-composer {
               padding-top: 6px;
               padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-              padding-left: calc(6px + env(safe-area-inset-left, 0px));
-              padding-right: calc(6px + env(safe-area-inset-right, 0px));
+              padding-left: calc(5px + env(safe-area-inset-left, 0px));
+              padding-right: calc(5px + env(safe-area-inset-right, 0px));
               gap: 3px;
             }
             .wa-chat-input { padding: 7px 10px; min-height: 34px; max-height: 80px; font-size: 16px; line-height: 18px; }
-            .wa-send-btn { width: 36px; height: 36px; font-size: 14px; }
-            .wa-chat-avatar { width: 32px; height: 32px; font-size: 13px; }
-            .wa-chat-back-btn { width: 30px; height: 30px; font-size: 14px; }
-            .wa-bubble { max-width: 88%; font-size: 13.5px; }
-            .wa-date-divider > span { font-size: 10.5px; padding: 4px 10px; }
+            .wa-send-btn { width: 36px; height: 36px; font-size: 13px; }
+            .wa-bubble { max-width: 90%; font-size: 13px; }
+            .wa-date-divider > span { font-size: 10px; padding: 3px 9px; }
+            .wa-error-banner { font-size: 11px; padding: 4px 10px; }
           }
-          @media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
-            .wa-chat-overlay { padding: 0; align-items: stretch; justify-content: stretch; }
+
+          /* ─── Landscape phones (any height) ─────────────── */
+          @media (max-height: 560px) and (orientation: landscape) {
+            .wa-chat-overlay {
+              padding: 0;
+              align-items: stretch;
+              justify-content: stretch;
+            }
             .wa-chat-modal {
-              width: 100%; max-width: 100%;
-              height: 100vh; height: 100dvh;
-              max-height: 100vh; max-height: 100dvh;
+              width: 100vw;
+              max-width: 100vw;
+              height: 100vh;
+              height: 100dvh;
+              max-height: 100vh;
+              max-height: 100dvh;
               border-radius: 0;
+              margin: 0;
+              animation: none;
             }
             .wa-chat-header {
               padding-top: calc(6px + env(safe-area-inset-top, 0px));
               padding-bottom: 6px;
-              padding-left: calc(12px + env(safe-area-inset-left, 0px));
-              padding-right: calc(12px + env(safe-area-inset-right, 0px));
+              padding-left: calc(14px + env(safe-area-inset-left, 0px));
+              padding-right: calc(14px + env(safe-area-inset-right, 0px));
+              gap: 8px;
+              min-height: calc(48px + env(safe-area-inset-top, 0px));
             }
+            .wa-chat-close-btn {
+              width: 40px;
+              height: 40px;
+              min-width: 40px;
+              min-height: 40px;
+              font-size: 18px;
+            }
+            .wa-chat-avatar { width: 34px; height: 34px; font-size: 13px; }
             .wa-chat-body { padding: 6px 16px; }
             .wa-chat-composer {
               padding-top: 6px;
               padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
-              padding-left: calc(12px + env(safe-area-inset-left, 0px));
-              padding-right: calc(12px + env(safe-area-inset-right, 0px));
+              padding-left: calc(14px + env(safe-area-inset-left, 0px));
+              padding-right: calc(14px + env(safe-area-inset-right, 0px));
             }
-            .wa-chat-input { min-height: 32px; max-height: 60px; }
-            .wa-send-btn { width: 36px; height: 36px; }
-            .wa-chat-avatar { width: 32px; height: 32px; }
-            .wa-bubble { max-width: 60%; }
+            .wa-chat-input { min-height: 34px; max-height: 64px; font-size: 16px; }
+            .wa-send-btn { width: 38px; height: 38px; font-size: 14px; }
+            .wa-bubble { max-width: 60%; font-size: 13.5px; }
           }
-          @media (min-width: 601px) and (max-width: 1024px) {
-            .wa-chat-modal {
-              max-width: 560px;
-              height: min(560px, 72dvh);
-              max-height: min(560px, 72dvh);
+
+          /* ─── Very short landscape (e.g. iPhone SE sideways) */
+          @media (max-height: 420px) and (orientation: landscape) {
+            .wa-chat-header {
+              padding-top: calc(4px + env(safe-area-inset-top, 0px));
+              padding-bottom: 4px;
+              min-height: calc(42px + env(safe-area-inset-top, 0px));
             }
+            .wa-chat-close-btn {
+              width: 36px;
+              height: 36px;
+              min-width: 36px;
+              min-height: 36px;
+              font-size: 16px;
+            }
+            .wa-chat-avatar { width: 30px; height: 30px; font-size: 12px; }
+            .wa-chat-body { padding: 4px 12px; }
+            .wa-chat-composer { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+            .wa-chat-input { min-height: 32px; max-height: 52px; font-size: 16px; line-height: 18px; padding: 6px 10px; }
+            .wa-send-btn { width: 34px; height: 34px; font-size: 13px; }
+            .wa-bubble { max-width: 70%; font-size: 13px; padding: 5px 8px 3px 9px; }
+            .wa-date-divider { margin: 6px 0 4px; }
+            .wa-date-divider > span { font-size: 10px; padding: 2px 8px; }
+          }
+
+          /* ─── Foldables / narrow tall devices (Galaxy Fold) ─ */
+          @media (max-width: 320px) {
+            .wa-chat-input { padding: 6px 9px; min-height: 32px; font-size: 16px; }
+            .wa-send-btn { width: 34px; height: 34px; font-size: 13px; }
+            .wa-chat-close-btn {
+              width: 38px;
+              height: 38px;
+              min-width: 38px;
+              min-height: 38px;
+              font-size: 17px;
+            }
+            .wa-bubble { max-width: 92%; font-size: 12.5px; }
           }
 
           /* ═══════════════════════════════════════════════════════
              REDUCED MOTION
              ═══════════════════════════════════════════════════════ */
           @media (prefers-reduced-motion: reduce) {
-            .liquid-pd-page::before {
-              animation: none !important;
-            }
+            .liquid-pd-page::before { animation: none !important; }
             .liquid-pd-btn,
             .liquid-pd-thumb,
             .liquid-pd-image-nav,
             .liquid-pd-lightbox-close,
-            .liquid-pd-lightbox-nav {
+            .liquid-pd-lightbox-nav,
+            .wa-chat-close-btn,
+            .wa-send-btn {
               transition: none !important;
             }
             .liquid-pd-btn:hover:not(:disabled),
             .liquid-pd-thumb:hover,
             .liquid-pd-lightbox-close:hover,
-            .liquid-pd-image-nav:hover {
+            .liquid-pd-image-nav:hover,
+            .wa-chat-close-btn:hover,
+            .wa-chat-close-btn:active {
               transform: none !important;
             }
           }
@@ -1992,7 +2149,7 @@ const ProductDetails = () => {
         )}
 
         {/* ═══════════════════════════════════════════════════════════
-            WHATSAPP-STYLE CHAT MODAL (kept WhatsApp styled)
+            WHATSAPP-STYLE CHAT MODAL — WITH EXPLICIT ✕ CLOSE BUTTON
             ═══════════════════════════════════════════════════════════ */}
         {showChatModal && (
           <div className="wa-chat-overlay" onClick={closeChat}>
@@ -2002,8 +2159,15 @@ const ProductDetails = () => {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="wa-chat-header">
-                <button type="button" className="wa-chat-back-btn" onClick={closeChat} aria-label="Close chat">
-                  <i className="fas fa-arrow-left" />
+                {/* ─── TOP-LEFT ✕ CLOSE BUTTON ─── */}
+                <button
+                  type="button"
+                  className="wa-chat-close-btn"
+                  onClick={closeChat}
+                  aria-label="Close chat"
+                  title="Close"
+                >
+                  <i className="fas fa-times" />
                 </button>
                 <div className="wa-chat-avatar">
                   {sellerAvatarForChat ? (
