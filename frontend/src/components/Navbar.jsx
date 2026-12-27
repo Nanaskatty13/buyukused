@@ -118,6 +118,21 @@ const Navbar = () => {
   const pollIntervalRef = useRef(null);
   const isMountedRef = useRef(true);
 
+  // ==========================================================
+  // PER-ENDPOINT FAILURE FLAGS
+  // ==========================================================
+  // If an endpoint returns a 4xx (400 / 401 / 403 / 404), we
+  // stop hitting it until the user changes. This prevents the
+  // infinite flood of failing requests.
+
+  const notificationsDisabledRef = useRef(false);
+  const messagesDisabledRef = useRef(false);
+  const adminNotifDisabledRef = useRef(false);
+
+  // Prevents overlapping fetches (initial + poll can collide).
+
+  const isFetchingRef = useRef(false);
+
   const prevUnreadRef = useRef(null);
   const baseTitleRef = useRef(null);
 
@@ -169,9 +184,27 @@ const Navbar = () => {
   // ==========================================================
   // FETCH UNREAD COUNTS
   // ==========================================================
+  // FIX SUMMARY:
+  //   • Depends on [user?._id, user?.role] — NOT [user].
+  //     `user` is re-created by AuthContext on every render,
+  //     which was re-triggering this effect dozens of times
+  //     per second → the visible request flood.
+  //   • AbortController cancels in-flight requests on
+  //     cleanup / logout / user change.
+  //   • `isFetchingRef` prevents overlapping initial + poll.
+  //   • Per-endpoint `disabled` refs stop retrying an
+  //     endpoint after it returns 4xx (400/401/403/404).
+  //   • Interval raised 15s → 30s.
+  // ==========================================================
 
   useEffect(() => {
     isMountedRef.current = true;
+
+    // Reset failure flags on every fresh auth context.
+
+    notificationsDisabledRef.current = false;
+    messagesDisabledRef.current = false;
+    adminNotifDisabledRef.current = false;
 
     const resetCounts = () => {
       if (isMountedRef.current) {
@@ -180,34 +213,89 @@ const Navbar = () => {
       }
     };
 
+    // Clear any previous interval first.
+
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+
     if (!user) {
       resetCounts();
-
-      if (pollIntervalRef.current) {
-        clearInterval(pollIntervalRef.current);
-        pollIntervalRef.current = null;
-      }
-
-      return;
+      return undefined;
     }
 
     const token = getToken();
 
     if (!token) {
       resetCounts();
-
-      if (pollIntervalRef.current) {
-        clearInterval(pollIntervalRef.current);
-        pollIntervalRef.current = null;
-      }
-
-      return;
+      return undefined;
     }
 
     const apiUrl = getApiUrl();
 
+    const abortController =
+      new AbortController();
+
+    const { signal } = abortController;
+
+    // --------------------------------------------------------
+    // ADMIN NOTIFICATION COUNT (admin only)
+    // --------------------------------------------------------
+
+    const fetchAdminNotifCount = async () => {
+      if (
+        !isMountedRef.current ||
+        adminNotifDisabledRef.current
+      ) {
+        return 0;
+      }
+
+      const currentToken = getToken();
+
+      if (!currentToken) {
+        return 0;
+      }
+
+      try {
+        const data =
+          await getAdminNotifications(
+            currentToken
+          );
+
+        const notifications =
+          data?.notifications ||
+          data?.data ||
+          [];
+
+        if (!Array.isArray(notifications)) {
+          return 0;
+        }
+
+        return notifications.filter(
+          (notification) =>
+            notification &&
+            !notification.isRead
+        ).length;
+      } catch {
+        // Disable for the rest of this session so we
+        // don't keep hammering a broken endpoint.
+
+        adminNotifDisabledRef.current = true;
+
+        return 0;
+      }
+    };
+
+    // --------------------------------------------------------
+    // NOTIFICATIONS UNREAD COUNT
+    // --------------------------------------------------------
+
     const fetchNotificationCount = async () => {
-      if (!isMountedRef.current || !user) {
+      if (
+        !isMountedRef.current ||
+        notificationsDisabledRef.current
+      ) {
         return;
       }
 
@@ -220,28 +308,7 @@ const Navbar = () => {
       let count = 0;
 
       if (user.role === "admin") {
-        try {
-          const data =
-            await getAdminNotifications(
-              currentToken
-            );
-
-          const notifications =
-            data?.notifications ||
-            data?.data ||
-            [];
-
-          if (Array.isArray(notifications)) {
-            count =
-              notifications.filter(
-                (notification) =>
-                  notification &&
-                  !notification.isRead
-              ).length;
-          }
-        } catch {
-          // Ignore notification errors.
-        }
+        count = await fetchAdminNotifCount();
       }
 
       try {
@@ -256,20 +323,23 @@ const Navbar = () => {
               Accept:
                 "application/json",
             },
+            signal,
           }
         );
 
-        if (response.status === 401) {
-          if (pollIntervalRef.current) {
-            clearInterval(
-              pollIntervalRef.current
-            );
+        // Stop retrying on any 4xx — the endpoint is
+        // misconfigured or auth is wrong. No more spam.
 
-            pollIntervalRef.current = null;
-          }
+        if (
+          response.status === 400 ||
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status === 404
+        ) {
+          notificationsDisabledRef.current = true;
 
           if (isMountedRef.current) {
-            setUnreadNotifications(0);
+            setUnreadNotifications(count);
           }
 
           return;
@@ -289,12 +359,17 @@ const Navbar = () => {
             apiCount !== undefined &&
             apiCount !== null
           ) {
-            count =
-              safeCount(apiCount);
+            count = safeCount(apiCount);
           }
         }
-      } catch {
-        // Ignore notification errors.
+      } catch (err) {
+        // Abort = expected on cleanup, silently ignore.
+
+        if (err?.name === "AbortError") {
+          return;
+        }
+
+        // Network / parse error — keep last known count.
       }
 
       if (isMountedRef.current) {
@@ -302,8 +377,15 @@ const Navbar = () => {
       }
     };
 
+    // --------------------------------------------------------
+    // MESSAGES UNREAD COUNT
+    // --------------------------------------------------------
+
     const fetchMessageCount = async () => {
-      if (!isMountedRef.current || !user) {
+      if (
+        !isMountedRef.current ||
+        messagesDisabledRef.current
+      ) {
         return;
       }
 
@@ -325,17 +407,17 @@ const Navbar = () => {
               Accept:
                 "application/json",
             },
+            signal,
           }
         );
 
-        if (response.status === 401) {
-          if (pollIntervalRef.current) {
-            clearInterval(
-              pollIntervalRef.current
-            );
-
-            pollIntervalRef.current = null;
-          }
+        if (
+          response.status === 400 ||
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status === 404
+        ) {
+          messagesDisabledRef.current = true;
 
           if (isMountedRef.current) {
             setUnreadMessages(0);
@@ -367,26 +449,51 @@ const Navbar = () => {
             safeCount(messageCount)
           );
         }
-      } catch {
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          return;
+        }
+
         if (isMountedRef.current) {
           setUnreadMessages(0);
         }
       }
     };
 
-    fetchNotificationCount();
-    fetchMessageCount();
+    // --------------------------------------------------------
+    // ORCHESTRATOR
+    // --------------------------------------------------------
 
-    if (pollIntervalRef.current) {
-      clearInterval(
-        pollIntervalRef.current
-      );
+    const fetchAll = async () => {
+      if (isFetchingRef.current) {
+        return;
+      }
 
-      pollIntervalRef.current = null;
-    }
+      isFetchingRef.current = true;
 
-    pollIntervalRef.current =
-      setInterval(() => {
+      try {
+        await Promise.all([
+          fetchNotificationCount(),
+          fetchMessageCount(),
+        ]);
+      } finally {
+        isFetchingRef.current = false;
+      }
+    };
+
+    // Initial fetch.
+
+    fetchAll();
+
+    // Poll — 30s (was 15s). This is fine because the
+    // effect no longer re-runs on every render.
+
+    pollIntervalRef.current = setInterval(
+      () => {
+        if (!isMountedRef.current) {
+          return;
+        }
+
         if (!user || !getToken()) {
           if (pollIntervalRef.current) {
             clearInterval(
@@ -404,12 +511,18 @@ const Navbar = () => {
           return;
         }
 
-        fetchNotificationCount();
-        fetchMessageCount();
-      }, 15000);
+        fetchAll();
+      },
+      30000
+    );
+
+    // Cleanup — abort in-flight, clear interval, mark
+    // unmounted.
 
     return () => {
       isMountedRef.current = false;
+
+      abortController.abort();
 
       if (pollIntervalRef.current) {
         clearInterval(
@@ -419,7 +532,8 @@ const Navbar = () => {
         pollIntervalRef.current = null;
       }
     };
-  }, [user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?._id, user?.role]);
 
   // ==========================================================
   // PULSE THE BADGE WHEN A NEW MESSAGE ARRIVES
@@ -428,7 +542,7 @@ const Navbar = () => {
   useEffect(() => {
     if (prevUnreadRef.current === null) {
       prevUnreadRef.current = unreadMessages;
-      return;
+      return undefined;
     }
 
     if (unreadMessages > prevUnreadRef.current) {
@@ -446,6 +560,8 @@ const Navbar = () => {
     }
 
     prevUnreadRef.current = unreadMessages;
+
+    return undefined;
   }, [unreadMessages]);
 
   // ==========================================================
@@ -466,7 +582,7 @@ const Navbar = () => {
 
     if (unreadMessages === 0) {
       document.title = base;
-      return;
+      return undefined;
     }
 
     const prefix =

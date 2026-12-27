@@ -123,6 +123,9 @@ const Hero = ({ onSearch }) => {
     const image = new Image();
 
     image.decoding = "async";
+    // NOTE: `fetchPriority` here is the *DOM property* on
+    // HTMLImageElement (camelCase, per spec). This is NOT a
+    // React prop, so React's JSX warning does not apply here.
     image.fetchPriority = "low";
     image.src = nextImage;
   }, [currentSlide, slides]);
@@ -1251,7 +1254,11 @@ const Hero = ({ onSearch }) => {
                       loading={
                         index === 0 ? "eager" : "lazy"
                       }
-                      fetchPriority={
+                      /* ✅ FIX: lowercase `fetchpriority` —
+                         React 18 warns on camelCase `fetchPriority`
+                         and tells you to spell it lowercase. The
+                         browser reads the HTML attribute correctly. */
+                      fetchpriority={
                         index === 0 ? "high" : "low"
                       }
                       decoding="async"

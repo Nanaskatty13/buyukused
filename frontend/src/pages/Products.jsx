@@ -194,7 +194,12 @@ const GROUPS = [
 ];
 
 // ================================================================
-// GROUP FILTER
+// GROUP FILTER — ICON ONLY
+// ================================================================
+// Each button now shows ONLY the FontAwesome icon for its
+// category — no text label. The name is still available via:
+//   • title attribute       → native browser tooltip on hover
+//   • aria-label attribute  → screen-reader accessibility
 // ================================================================
 
 const GroupFilter = memo(({ value, onChange }) => {
@@ -230,20 +235,12 @@ const GroupFilter = memo(({ value, onChange }) => {
               }`}
               onClick={() => onChange(group.value)}
               aria-pressed={active}
+              aria-label={group.label}
+              title={group.label}
             >
               <span className="group-filter-icon">
                 <i className={`fas ${group.icon}`} />
               </span>
-
-              <span className="group-filter-label">
-                {group.label}
-              </span>
-
-              {active && (
-                <span className="group-filter-check">
-                  <i className="fas fa-check" />
-                </span>
-              )}
             </button>
           );
         })}
@@ -407,7 +404,7 @@ const ProductCard = memo(({ product }) => {
       return {
         label: "💎 DIAMOND",
         color: "#0ea5e9",
-        bg: "rgba(224,242,254,0.75)",
+        bg: "rgba(224,242,254,0.92)",
       };
     }
 
@@ -415,7 +412,7 @@ const ProductCard = memo(({ product }) => {
       return {
         label: "⭐ VIP",
         color: "#f59e0b",
-        bg: "rgba(254,243,199,0.75)",
+        bg: "rgba(254,243,199,0.92)",
       };
     }
 
@@ -423,7 +420,7 @@ const ProductCard = memo(({ product }) => {
       return {
         label: "🏢 ENTERPRISE",
         color: "#8b5cf6",
-        bg: "rgba(237,233,254,0.75)",
+        bg: "rgba(237,233,254,0.92)",
       };
     }
 
@@ -564,215 +561,40 @@ const ProductCard = memo(({ product }) => {
     const specs = [];
 
     if (normalizedCategory === "Laptops") {
-      if (brand) {
-        specs.push({
-          icon: "🏷️",
-          label: brand,
-        });
-      }
-
-      if (model) {
-        specs.push({
-          icon: "📟",
-          label: model,
-        });
-      }
-
-      if (processor) {
-        specs.push({
-          icon: "⚡",
-          label: processor,
-        });
-      }
-
-      if (ram) {
-        specs.push({
-          icon: "🧠",
-          label: ram,
-        });
-      }
-
-      if (graphics) {
-        specs.push({
-          icon: "🖥️",
-          label: graphics,
-        });
-      }
-
-      if (screenSize) {
-        specs.push({
-          icon: "📐",
-          label: screenSize,
-        });
-      }
-
-      if (storage) {
-        specs.push({
-          icon: "💾",
-          label: storage,
-        });
-      }
-
-      if (condition) {
-        specs.push({
-          icon: "📋",
-          label: condition,
-        });
-      }
+      if (brand) specs.push({ icon: "🏷️", label: brand });
+      if (model) specs.push({ icon: "📟", label: model });
+      if (processor) specs.push({ icon: "⚡", label: processor });
+      if (ram) specs.push({ icon: "🧠", label: ram });
+      if (graphics) specs.push({ icon: "🖥️", label: graphics });
+      if (screenSize) specs.push({ icon: "📐", label: screenSize });
+      if (storage) specs.push({ icon: "💾", label: storage });
+      if (condition) specs.push({ icon: "📋", label: condition });
     } else if (normalizedCategory === "Tablets") {
-      if (brand) {
-        specs.push({
-          icon: "🏷️",
-          label: brand,
-        });
-      }
-
-      if (model) {
-        specs.push({
-          icon: "📟",
-          label: model,
-        });
-      }
-
-      if (year) {
-        specs.push({
-          icon: "📅",
-          label: year,
-        });
-      }
-
-      if (connectivity) {
-        specs.push({
-          icon: "📶",
-          label: connectivity,
-        });
-      }
-
-      if (screenSize) {
-        specs.push({
-          icon: "📐",
-          label: screenSize,
-        });
-      }
-
-      if (storage) {
-        specs.push({
-          icon: "💾",
-          label: storage,
-        });
-      }
-
-      if (condition) {
-        specs.push({
-          icon: "📋",
-          label: condition,
-        });
-      }
+      if (brand) specs.push({ icon: "🏷️", label: brand });
+      if (model) specs.push({ icon: "📟", label: model });
+      if (year) specs.push({ icon: "📅", label: year });
+      if (connectivity) specs.push({ icon: "📶", label: connectivity });
+      if (screenSize) specs.push({ icon: "📐", label: screenSize });
+      if (storage) specs.push({ icon: "💾", label: storage });
+      if (condition) specs.push({ icon: "📋", label: condition });
     } else if (normalizedCategory === "Phones") {
-      if (brand) {
-        specs.push({
-          icon: "🏷️",
-          label: brand,
-        });
-      }
-
-      if (model) {
-        specs.push({
-          icon: "📟",
-          label: model,
-        });
-      }
-
-      if (storage) {
-        specs.push({
-          icon: "💾",
-          label: storage,
-        });
-      }
-
-      if (batteryHealth) {
-        specs.push({
-          icon: "🔋",
-          label: `${batteryHealth}%`,
-        });
-      }
-
-      if (faceId) {
-        specs.push({
-          icon: "😊",
-          label: faceId,
-        });
-      }
-
-      if (condition) {
-        specs.push({
-          icon: "📋",
-          label: condition,
-        });
-      }
+      if (brand) specs.push({ icon: "🏷️", label: brand });
+      if (model) specs.push({ icon: "📟", label: model });
+      if (storage) specs.push({ icon: "💾", label: storage });
+      if (batteryHealth) specs.push({ icon: "🔋", label: `${batteryHealth}%` });
+      if (faceId) specs.push({ icon: "😊", label: faceId });
+      if (condition) specs.push({ icon: "📋", label: condition });
     } else if (isProperty) {
-      if (product.bedrooms) {
-        specs.push({
-          icon: "🛏️",
-          label: `${product.bedrooms} bedrooms`,
-        });
-      }
-
-      if (product.bathrooms) {
-        specs.push({
-          icon: "🚿",
-          label: `${product.bathrooms} baths`,
-        });
-      }
-
-      if (product.sqm) {
-        specs.push({
-          icon: "📐",
-          label: `${product.sqm} sqm`,
-        });
-      }
-
-      if (product.propertyType) {
-        specs.push({
-          icon: "🏠",
-          label: product.propertyType,
-        });
-      }
-
-      if (condition) {
-        specs.push({
-          icon: "📋",
-          label: condition,
-        });
-      }
+      if (product.bedrooms) specs.push({ icon: "🛏️", label: `${product.bedrooms} bedrooms` });
+      if (product.bathrooms) specs.push({ icon: "🚿", label: `${product.bathrooms} baths` });
+      if (product.sqm) specs.push({ icon: "📐", label: `${product.sqm} sqm` });
+      if (product.propertyType) specs.push({ icon: "🏠", label: product.propertyType });
+      if (condition) specs.push({ icon: "📋", label: condition });
     } else {
-      if (brand) {
-        specs.push({
-          icon: "🏷️",
-          label: brand,
-        });
-      }
-
-      if (model) {
-        specs.push({
-          icon: "📟",
-          label: model,
-        });
-      }
-
-      if (storage) {
-        specs.push({
-          icon: "💾",
-          label: storage,
-        });
-      }
-
-      if (condition) {
-        specs.push({
-          icon: "📋",
-          label: condition,
-        });
-      }
+      if (brand) specs.push({ icon: "🏷️", label: brand });
+      if (model) specs.push({ icon: "📟", label: model });
+      if (storage) specs.push({ icon: "💾", label: storage });
+      if (condition) specs.push({ icon: "📋", label: condition });
     }
 
     return specs.slice(0, 4);
@@ -846,21 +668,31 @@ const ProductCard = memo(({ product }) => {
   // ==============================================================
   // CARD
   // ==============================================================
+  // PERFORMANCE FIX:
+  //   • Removed backdropFilter / WebkitBackdropFilter from the
+  //     card and every inner badge / pill / button. Those were
+  //     being recomputed on every scroll frame for every visible
+  //     card (dozens of blur ops per frame). Replaced with
+  //     equivalent semi-opaque gradient fills that look the same
+  //     but cost nothing on scroll.
+  //   • Removed isolation: isolate (was only needed for the
+  //     now-removed shine-sweep pseudo element).
+  //   • transition: all → only transform + box-shadow so the
+  //     browser doesn't watch every property.
+  // ==============================================================
 
   return (
     <div
       className="product-card"
       style={{
         background:
-          "linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(238,246,255,0.42) 50%, rgba(255,255,255,0.62) 100%)",
-        backdropFilter: "blur(14px) saturate(180%)",
-        WebkitBackdropFilter: "blur(14px) saturate(180%)",
+          "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(238,246,255,0.88) 50%, rgba(255,255,255,0.92) 100%)",
         borderRadius: "16px",
         overflow: "hidden",
         border: isVerified
           ? "1.5px solid rgba(0,85,165,0.55)"
           : "1px solid rgba(255,255,255,0.75)",
-        transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: "transform 0.2s ease, box-shadow 0.2s ease",
         boxShadow:
           "0 8px 28px rgba(31,38,135,0.10), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.25)",
         display: "flex",
@@ -868,7 +700,6 @@ const ProductCard = memo(({ product }) => {
         width: "100%",
         height: "100%",
         position: "relative",
-        isolation: "isolate",
       }}
     >
       {/* =========================================================
@@ -934,9 +765,7 @@ const ProductCard = memo(({ product }) => {
             <span
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(29,161,242,0.94) 0%, rgba(29,161,242,0.78) 100%)",
-                backdropFilter: "blur(8px) saturate(180%)",
-                WebkitBackdropFilter: "blur(8px) saturate(180%)",
+                  "linear-gradient(135deg, #1da1f2 0%, #1a8cd8 100%)",
                 color: "white",
                 fontSize: "8px",
                 fontWeight: 700,
@@ -958,9 +787,7 @@ const ProductCard = memo(({ product }) => {
             <span
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(245,158,11,0.94) 0%, rgba(245,158,11,0.78) 100%)",
-                backdropFilter: "blur(8px) saturate(180%)",
-                WebkitBackdropFilter: "blur(8px) saturate(180%)",
+                  "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
                 color: "white",
                 fontSize: "8px",
                 fontWeight: 700,
@@ -981,9 +808,7 @@ const ProductCard = memo(({ product }) => {
             <span
               style={{
                 background:
-                  "linear-gradient(135deg, rgba(16,185,129,0.94) 0%, rgba(16,185,129,0.78) 100%)",
-                backdropFilter: "blur(8px) saturate(180%)",
-                WebkitBackdropFilter: "blur(8px) saturate(180%)",
+                  "linear-gradient(135deg, #10b981 0%, #059669 100%)",
                 color: "white",
                 fontSize: "8px",
                 fontWeight: 700,
@@ -1028,9 +853,7 @@ const ProductCard = memo(({ product }) => {
             borderRadius: "50%",
             border: "1px solid rgba(255,255,255,0.65)",
             background:
-              "linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.35) 100%)",
-            backdropFilter: "blur(10px) saturate(180%)",
-            WebkitBackdropFilter: "blur(10px) saturate(180%)",
+              "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1040,7 +863,7 @@ const ProductCard = memo(({ product }) => {
             fontSize: "15px",
             boxShadow:
               "0 2px 10px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.9)",
-            transition: "all 0.2s ease",
+            transition: "transform 0.15s ease, box-shadow 0.15s ease",
           }}
         >
           <i
@@ -1119,9 +942,7 @@ const ProductCard = memo(({ product }) => {
                 fontSize: "10px",
                 fontWeight: 700,
                 color: "#dc2626",
-                background: "rgba(254,226,226,0.85)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
+                background: "rgba(254,226,226,0.95)",
                 border: "1px solid rgba(255,255,255,0.6)",
                 padding: "1px 6px",
                 borderRadius: "3px",
@@ -1177,9 +998,7 @@ const ProductCard = memo(({ product }) => {
                 gap: "3px",
                 fontSize: "11px",
                 color: "#374151",
-                background: "rgba(255,255,255,0.55)",
-                backdropFilter: "blur(6px) saturate(180%)",
-                WebkitBackdropFilter: "blur(6px) saturate(180%)",
+                background: "rgba(255,255,255,0.85)",
                 border: "1px solid rgba(255,255,255,0.7)",
                 padding: "1px 6px",
                 borderRadius: "4px",
@@ -1196,9 +1015,7 @@ const ProductCard = memo(({ product }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: "2px",
-                background: "rgba(255,255,255,0.55)",
-                backdropFilter: "blur(6px) saturate(180%)",
-                WebkitBackdropFilter: "blur(6px) saturate(180%)",
+                background: "rgba(255,255,255,0.85)",
                 border: "1px solid rgba(255,255,255,0.7)",
                 padding: "1px 6px",
                 borderRadius: "4px",
@@ -1217,9 +1034,7 @@ const ProductCard = memo(({ product }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: "2px",
-                background: "rgba(224,242,254,0.85)",
-                backdropFilter: "blur(6px) saturate(180%)",
-                WebkitBackdropFilter: "blur(6px) saturate(180%)",
+                background: "rgba(224,242,254,0.95)",
                 border: "1px solid rgba(191,219,254,0.85)",
                 padding: "1px 6px",
                 borderRadius: "4px",
@@ -1235,9 +1050,7 @@ const ProductCard = memo(({ product }) => {
 
           <span
             style={{
-              background: "rgba(255,255,255,0.55)",
-              backdropFilter: "blur(6px) saturate(180%)",
-              WebkitBackdropFilter: "blur(6px) saturate(180%)",
+              background: "rgba(255,255,255,0.85)",
               border: "1px solid rgba(255,255,255,0.7)",
               padding: "1px 6px",
               borderRadius: "4px",
@@ -1306,9 +1119,7 @@ const ProductCard = memo(({ product }) => {
                 width: "24px",
                 height: "24px",
                 borderRadius: "50%",
-                background: "rgba(255,255,255,0.55)",
-                backdropFilter: "blur(6px) saturate(180%)",
-                WebkitBackdropFilter: "blur(6px) saturate(180%)",
+                background: "rgba(255,255,255,0.85)",
                 border: "1px solid rgba(255,255,255,0.7)",
                 display: "flex",
                 alignItems: "center",
@@ -1358,8 +1169,6 @@ const ProductCard = memo(({ product }) => {
                   fontWeight: 700,
                   color: accountBadge.color,
                   background: accountBadge.bg,
-                  backdropFilter: "blur(6px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(6px) saturate(180%)",
                   border: "1px solid rgba(255,255,255,0.65)",
                   padding: "1px 5px",
                   borderRadius: "8px",
@@ -1414,8 +1223,6 @@ const ProductCard = memo(({ product }) => {
                 border: "1px solid rgba(255,255,255,0.35)",
                 background:
                   "linear-gradient(135deg, #2ecc71 0%, #25D366 100%)",
-                backdropFilter: "blur(8px) saturate(180%)",
-                WebkitBackdropFilter: "blur(8px) saturate(180%)",
                 color: "white",
                 fontSize: "11px",
                 fontWeight: 600,
@@ -1424,6 +1231,7 @@ const ProductCard = memo(({ product }) => {
                 minHeight: "22px",
                 boxShadow:
                   "inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 8px rgba(37,211,102,0.25)",
+                transition: "transform 0.15s ease",
               }}
             >
               <i
@@ -1449,8 +1257,6 @@ const ProductCard = memo(({ product }) => {
                 border: "1px solid rgba(255,255,255,0.35)",
                 background:
                   "linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%)",
-                backdropFilter: "blur(8px) saturate(180%)",
-                WebkitBackdropFilter: "blur(8px) saturate(180%)",
                 color: "white",
                 fontSize: "11px",
                 fontWeight: 600,
@@ -1459,6 +1265,7 @@ const ProductCard = memo(({ product }) => {
                 minHeight: "22px",
                 boxShadow:
                   "inset 0 1px 0 rgba(255,255,255,0.3), 0 2px 8px rgba(59,130,246,0.25)",
+                transition: "transform 0.15s ease",
               }}
             >
               <i
@@ -2018,6 +1825,30 @@ const Products = () => {
   // ==============================================================
   // RENDER
   // ==============================================================
+  // PERFORMANCE FIX SUMMARY (CSS):
+  //   • Removed backdrop-filter from every repeating element
+  //     (group-filter items/buttons, sort select, load-more,
+  //     empty-state link, error retry, active-group pill).
+  //   • Kept backdrop-filter ONLY on the three single-instance
+  //     containers (group-filter-container, error-box,
+  //     empty-products) — one blur op per frame is cheap.
+  //   • Removed the infinite liquid-bg-float animation and its
+  //     keyframes — it was forcing a full repaint of the page
+  //     background every frame, even while scrolling.
+  //   • Removed product-card ::before shine sweep (repaint +
+  //     extra layer per card).
+  //   • Removed will-change: transform where it was forcing
+  //     too many GPU layers.
+  //   • Scoped transition to specific props instead of all.
+  //
+  // ICON-ONLY GROUP FILTER:
+  //   • Each group-filter-item is now a square icon chip —
+  //     no text label inside. Icon size scaled up so it reads
+  //     clearly at a glance.
+  //   • The title and aria-label attributes provide hover
+  //     tooltip & screen-reader name without showing text
+  //     in the UI.
+  // ==============================================================
 
   return (
     <>
@@ -2028,7 +1859,9 @@ const Products = () => {
           }
 
           /* =====================================================
-             LIQUID MIRROR — PAGE BACKGROUND (iOS27)
+             PAGE BACKGROUND — static gradient (was animated).
+             Removing the animation is the single biggest scroll
+             win: no more background repaints during scroll.
           ====================================================== */
 
           .products-page {
@@ -2058,8 +1891,6 @@ const Products = () => {
               radial-gradient(circle at 92% 60%, rgba(139,92,246,0.18) 0%, rgba(139,92,246,0.06) 25%, transparent 55%),
               radial-gradient(circle at 50% 115%, rgba(6,182,212,0.18) 0%, rgba(6,182,212,0.06) 25%, transparent 55%),
               radial-gradient(circle at 30% 80%, rgba(59,130,246,0.12) 0%, transparent 50%);
-            animation: liquid-bg-float 24s ease-in-out infinite;
-            will-change: transform;
           }
 
           .products-main {
@@ -2068,32 +1899,26 @@ const Products = () => {
             width: 100%;
           }
 
-          @keyframes liquid-bg-float {
-            0%, 100% {
-              transform: translate3d(0, 0, 0) scale(1);
-            }
-            33% {
-              transform: translate3d(-30px, 24px, 0) scale(1.06);
-            }
-            66% {
-              transform: translate3d(24px, -20px, 0) scale(0.97);
-            }
-          }
-
           /* =====================================================
-             GROUP FILTER — LIQUID PANEL
+             GROUP FILTER — single backdrop-filter (cheap: one
+             container). Child items are solid — no per-item
+             blur ops.
+
+             ICON-ONLY: buttons are square chips, centered icon,
+             no text. The title attribute shows the category
+             name on hover.
           ====================================================== */
 
           .group-filter-container {
             width: 100%;
             background: linear-gradient(
               135deg,
-              rgba(255,255,255,0.62) 0%,
-              rgba(255,255,255,0.22) 50%,
-              rgba(255,255,255,0.52) 100%
+              rgba(255,255,255,0.82) 0%,
+              rgba(255,255,255,0.5) 50%,
+              rgba(255,255,255,0.72) 100%
             );
-            backdrop-filter: blur(14px) saturate(180%);
-            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
             border: 1px solid rgba(255,255,255,0.7);
             border-radius: 16px;
             padding: 12px;
@@ -2127,13 +1952,7 @@ const Products = () => {
 
           .group-filter-clear {
             border: 1px solid rgba(255,255,255,0.65);
-            background: linear-gradient(
-              135deg,
-              rgba(255,255,255,0.6) 0%,
-              rgba(255,255,255,0.25) 100%
-            );
-            backdrop-filter: blur(8px) saturate(180%);
-            -webkit-backdrop-filter: blur(8px) saturate(180%);
+            background: rgba(255,255,255,0.85);
             color: #0066cc;
             font-size: 12px;
             font-weight: 600;
@@ -2143,7 +1962,7 @@ const Products = () => {
             box-shadow:
               0 2px 8px rgba(31,38,135,0.06),
               inset 0 1px 0 rgba(255,255,255,0.85);
-            transition: all 0.15s ease;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
           }
 
           .group-filter-clear:hover {
@@ -2168,62 +1987,48 @@ const Products = () => {
             display: none;
           }
 
+          /* ICON-ONLY CHIP — square, centered icon */
           .group-filter-item {
             flex: 0 0 auto;
-            min-height: 38px;
+            width: 42px;
+            height: 42px;
+            min-height: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
-            padding: 7px 13px;
+            padding: 0;
             border-radius: 12px;
             border: 1px solid rgba(255,255,255,0.65);
-            background: linear-gradient(
-              135deg,
-              rgba(255,255,255,0.6) 0%,
-              rgba(255,255,255,0.24) 100%
-            );
-            backdrop-filter: blur(10px) saturate(180%);
-            -webkit-backdrop-filter: blur(10px) saturate(180%);
+            background: rgba(255,255,255,0.85);
             box-shadow:
               0 2px 10px rgba(31,38,135,0.06),
               inset 0 1px 0 rgba(255,255,255,0.85);
             color: #374151;
-            font-size: 12px;
-            font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
-            transition:
-              background 0.18s ease,
-              border-color 0.18s ease,
-              color 0.18s ease,
-              transform 0.18s ease,
-              box-shadow 0.18s ease;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
           }
 
           .group-filter-item:hover {
             border-color: rgba(255,255,255,0.95);
             background: linear-gradient(
               135deg,
-              rgba(255,255,255,0.8) 0%,
-              rgba(239,246,255,0.5) 100%
+              rgba(255,255,255,0.95) 0%,
+              rgba(239,246,255,0.8) 100%
             );
             color: #0066cc;
-            box-shadow:
-              0 4px 14px rgba(31,38,135,0.10),
-              inset 0 1px 0 rgba(255,255,255,1);
           }
 
           .group-filter-item:active {
-            transform: scale(0.97);
+            transform: scale(0.94);
           }
 
           .group-filter-item-active,
           .group-filter-item-active:hover {
             background: linear-gradient(
               135deg,
-              rgba(0,102,204,0.94) 0%,
-              rgba(0,85,165,0.9) 100%
+              #0066cc 0%,
+              #0055a5 100%
             ) !important;
             border-color: rgba(255,255,255,0.4) !important;
             color: #ffffff !important;
@@ -2232,18 +2037,13 @@ const Products = () => {
               inset 0 1px 0 rgba(255,255,255,0.4) !important;
           }
 
+          /* Larger icon so it reads clearly at a glance */
           .group-filter-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-          }
-
-          .group-filter-check {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
+            font-size: 18px;
+            line-height: 1;
           }
 
           /* =====================================================
@@ -2276,11 +2076,9 @@ const Products = () => {
             border-radius: 10px;
             background: linear-gradient(
               135deg,
-              rgba(224,242,254,0.9) 0%,
-              rgba(191,219,254,0.72) 100%
+              rgba(224,242,254,0.98) 0%,
+              rgba(191,219,254,0.92) 100%
             );
-            backdrop-filter: blur(8px) saturate(180%);
-            -webkit-backdrop-filter: blur(8px) saturate(180%);
             border: 1px solid rgba(255,255,255,0.75);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
             color: #0066cc;
@@ -2295,13 +2093,7 @@ const Products = () => {
             border-radius: 10px;
             font-size: 13px;
             outline: none;
-            background: linear-gradient(
-              135deg,
-              rgba(255,255,255,0.65) 0%,
-              rgba(255,255,255,0.28) 100%
-            );
-            backdrop-filter: blur(10px) saturate(180%);
-            -webkit-backdrop-filter: blur(10px) saturate(180%);
+            background: rgba(255,255,255,0.9);
             box-shadow:
               0 2px 10px rgba(31,38,135,0.06),
               inset 0 1px 0 rgba(255,255,255,0.9);
@@ -2330,38 +2122,6 @@ const Products = () => {
           .product-card {
             min-width: 0;
             position: relative;
-            isolation: isolate;
-          }
-
-          .product-card > * {
-            position: relative;
-            z-index: 1;
-          }
-
-          /* Liquid shine sweep on card */
-          .product-card::before {
-            content: "";
-            position: absolute;
-            top: -50%;
-            left: 0;
-            width: 60%;
-            height: 200%;
-            background: linear-gradient(
-              90deg,
-              transparent 0%,
-              rgba(255,255,255,0.55) 50%,
-              transparent 100%
-            );
-            transform: translate3d(-200%, 0, 0) skewX(-25deg);
-            transition: transform 0.75s ease;
-            pointer-events: none;
-            z-index: 0;
-          }
-
-          @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-            .product-card:hover::before {
-              transform: translate3d(300%, 0, 0) skewX(-25deg);
-            }
           }
 
           .product-card:hover {
@@ -2400,7 +2160,7 @@ const Products = () => {
           }
 
           /* =====================================================
-             SKELETON — LIQUID GLASS
+             SKELETON — solid gradients, one shimmer layer.
           ====================================================== */
 
           .skeleton-image {
@@ -2408,12 +2168,10 @@ const Products = () => {
             height: 200px;
             background: linear-gradient(
               135deg,
-              rgba(255,255,255,0.5) 0%,
-              rgba(238,246,255,0.35) 50%,
-              rgba(255,255,255,0.45) 100%
+              rgba(255,255,255,0.85) 0%,
+              rgba(238,246,255,0.7) 50%,
+              rgba(255,255,255,0.8) 100%
             );
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
             position: relative;
             overflow: hidden;
           }
@@ -2430,7 +2188,6 @@ const Products = () => {
               transparent 100%
             );
             animation: skeleton-shimmer 1.4s ease-in-out infinite;
-            will-change: transform;
           }
 
           .skeleton-body {
@@ -2438,7 +2195,7 @@ const Products = () => {
           }
 
           .skeleton-line {
-            background: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.85);
             border: 1px solid rgba(255,255,255,0.7);
             border-radius: 3px;
             margin-bottom: 6px;
@@ -2453,7 +2210,7 @@ const Products = () => {
           }
 
           /* =====================================================
-             EMPTY PRODUCTS — LIQUID GLASS PANEL
+             EMPTY PRODUCTS — single backdrop-filter container
           ====================================================== */
 
           .empty-products {
@@ -2462,11 +2219,11 @@ const Products = () => {
             color: #4b5563;
             background: linear-gradient(
               135deg,
-              rgba(255,255,255,0.62) 0%,
-              rgba(255,255,255,0.25) 100%
+              rgba(255,255,255,0.82) 0%,
+              rgba(255,255,255,0.55) 100%
             );
-            backdrop-filter: blur(14px) saturate(180%);
-            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
             border: 1px solid rgba(255,255,255,0.7);
             border-radius: 16px;
             box-shadow:
@@ -2481,19 +2238,13 @@ const Products = () => {
             color: #0066cc;
             font-weight: 600;
             text-decoration: none;
-            background: linear-gradient(
-              135deg,
-              rgba(255,255,255,0.7) 0%,
-              rgba(255,255,255,0.3) 100%
-            );
-            backdrop-filter: blur(10px) saturate(180%);
-            -webkit-backdrop-filter: blur(10px) saturate(180%);
+            background: rgba(255,255,255,0.92);
             border: 1px solid rgba(0,102,204,0.4);
             border-radius: 12px;
             box-shadow:
               0 4px 14px rgba(0,102,204,0.15),
               inset 0 1px 0 rgba(255,255,255,0.9);
-            transition: all 0.2s ease;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
           }
 
           .empty-products a:hover {
@@ -2504,7 +2255,7 @@ const Products = () => {
           }
 
           /* =====================================================
-             ERROR BOX — LIQUID GLASS
+             ERROR BOX — single backdrop-filter container
           ====================================================== */
 
           .error-box {
@@ -2514,11 +2265,11 @@ const Products = () => {
             color: #b91c1c;
             background: linear-gradient(
               135deg,
-              rgba(255,255,255,0.65) 0%,
-              rgba(254,226,226,0.55) 100%
+              rgba(255,255,255,0.82) 0%,
+              rgba(254,226,226,0.75) 100%
             );
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
             border: 1px solid rgba(252,165,165,0.55);
             border-radius: 12px;
             box-shadow:
@@ -2534,16 +2285,14 @@ const Products = () => {
             font-weight: 600;
             background: linear-gradient(
               135deg,
-              rgba(0,102,204,0.94) 0%,
-              rgba(0,85,165,0.9) 100%
+              #0066cc 0%,
+              #0055a5 100%
             );
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
             color: white;
             box-shadow:
               0 4px 14px rgba(0,102,204,0.3),
               inset 0 1px 0 rgba(255,255,255,0.35);
-            transition: all 0.15s ease;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
           }
 
           .error-retry-btn:hover {
@@ -2554,7 +2303,7 @@ const Products = () => {
           }
 
           /* =====================================================
-             LOAD MORE — LIQUID GLASS BUTTON
+             LOAD MORE — solid button
           ====================================================== */
 
           .load-more-container {
@@ -2567,11 +2316,9 @@ const Products = () => {
             padding: 10px 28px;
             background: linear-gradient(
               135deg,
-              rgba(0,102,204,0.94) 0%,
-              rgba(0,85,165,0.9) 100%
+              #0066cc 0%,
+              #0055a5 100%
             );
-            backdrop-filter: blur(12px) saturate(180%);
-            -webkit-backdrop-filter: blur(12px) saturate(180%);
             color: #ffffff;
             border: 1px solid rgba(255,255,255,0.4);
             border-radius: 12px;
@@ -2581,7 +2328,7 @@ const Products = () => {
             box-shadow:
               0 6px 22px rgba(0,102,204,0.28),
               inset 0 1px 0 rgba(255,255,255,0.45);
-            transition: all 0.2s ease;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
           }
 
           .load-more-button:hover:not(:disabled) {
@@ -2594,8 +2341,8 @@ const Products = () => {
           .load-more-button:disabled {
             background: linear-gradient(
               135deg,
-              rgba(209,213,219,0.9) 0%,
-              rgba(156,163,175,0.85) 100%
+              #d1d5db 0%,
+              #9ca3af 100%
             );
             border-color: rgba(255,255,255,0.3);
             cursor: default;
@@ -2645,9 +2392,13 @@ const Products = () => {
             }
 
             .group-filter-item {
-              min-height: 40px;
-              padding: 8px 12px;
-              font-size: 12px;
+              width: 40px;
+              height: 40px;
+              border-radius: 11px;
+            }
+
+            .group-filter-icon {
+              font-size: 17px;
             }
 
             .products-heading {
@@ -2676,15 +2427,18 @@ const Products = () => {
               font-size: 13px;
             }
 
+            .group-filter-list {
+              gap: 6px;
+            }
+
             .group-filter-item {
-              min-height: 38px;
-              padding: 7px 11px;
-              font-size: 11px;
+              width: 38px;
+              height: 38px;
               border-radius: 10px;
             }
 
             .group-filter-icon {
-              font-size: 11px;
+              font-size: 16px;
             }
 
             .products-header {
@@ -2763,9 +2517,18 @@ const Products = () => {
               padding: 6px;
             }
 
-            .group-filter-item {
-              padding: 7px 9px;
+            .group-filter-list {
               gap: 5px;
+            }
+
+            .group-filter-item {
+              width: 34px;
+              height: 34px;
+              border-radius: 9px;
+            }
+
+            .group-filter-icon {
+              font-size: 14px;
             }
 
             .products-heading {
@@ -2818,6 +2581,15 @@ const Products = () => {
               gap: 18px;
             }
 
+            .group-filter-item {
+              width: 46px;
+              height: 46px;
+            }
+
+            .group-filter-icon {
+              font-size: 20px;
+            }
+
             .product-card .title {
               font-size: 15px !important;
             }
@@ -2832,16 +2604,10 @@ const Products = () => {
           ====================================================== */
 
           @media (prefers-reduced-motion: reduce) {
-            .products-page::before,
-            .product-card::before,
             .skeleton-image::after,
             .skeleton-line::after,
             .loading-dots span {
               animation: none !important;
-              transition: none !important;
-            }
-            .product-card:hover::before {
-              transform: translate3d(-200%, 0, 0) skewX(-25deg) !important;
             }
             .product-card,
             .favorite-button,
@@ -2855,6 +2621,9 @@ const Products = () => {
               transition: none !important;
             }
             .product-card:hover {
+              transform: none !important;
+            }
+            .group-filter-item:active {
               transform: none !important;
             }
           }

@@ -372,9 +372,6 @@ const request = async (
     // ============================================================
     // 🔧 CORS / NETWORK DIAGNOSTIC HINT
     // ============================================================
-    // Fires only once all retries are exhausted. Helps distinguish
-    // a real CORS problem from a generic network failure.
-    // ============================================================
     if (isNetworkError) {
       console.error(
         "🌐 Network or CORS failure for:",
@@ -407,8 +404,15 @@ export const publicRequest = async (url, options = {}) => {
 // ================================================================
 // REQUEST WITH URL FALLBACK
 //
-// Tries each URL in order until one succeeds (non-404).
-// Returns null if every URL 404s. Re-throws any non-404 error.
+// Tries each URL in order until one succeeds (non-skip).
+// Returns null if every URL is skipped. Re-throws any
+// error whose status is NOT in `skipStatuses`.
+//
+// Options:
+//   skipStatuses: number[]  (default: [404])
+//     Any HTTP status in this array is treated as "try the
+//     next URL". Useful when a route is unreliable (400 /
+//     403 / 404) and you want to gracefully move on.
 // ================================================================
 
 const requestWithFallback = async (urls = [], options = {}) => {
@@ -416,31 +420,44 @@ const requestWithFallback = async (urls = [], options = {}) => {
     return null;
   }
 
+  // Extract skipStatuses, keep the rest for `request()`.
+  const {
+    skipStatuses = [404],
+    ...restOptions
+  } = options;
+
+  const skipSet = new Set(skipStatuses);
+
   let lastResult = null;
 
   for (const url of urls) {
     try {
       const result = await request(url, {
-        ...options,
+        ...restOptions,
         throwOnNotFound: false,
       });
 
-      // If the response is a 404 wrapper, try the next URL
+      // 404 (or any skipped status) that came back as an
+      // object (because throwOnNotFound was false).
       if (
         result &&
         typeof result === "object" &&
         result.success === false &&
-        result.status === 404
+        skipSet.has(result.status)
       ) {
         lastResult = result;
         continue;
       }
 
-      // Success — return this result immediately
+      // Success — return immediately.
       return result;
     } catch (error) {
-      // Non-404 error — rethrow immediately
-      if (!error || error.status !== 404) {
+      // If the thrown error's status is in skipSet, try
+      // the next URL. Otherwise rethrow.
+      if (
+        !error ||
+        !skipSet.has(error.status)
+      ) {
         throw error;
       }
 
@@ -448,8 +465,20 @@ const requestWithFallback = async (urls = [], options = {}) => {
     }
   }
 
-  // Every URL 404'd — caller decides what to do
+  // Every URL was skipped — caller decides what to do.
   return null;
+};
+
+// ================================================================
+// EMPTY UNREAD COUNT (graceful fallback shape)
+// ================================================================
+
+const EMPTY_UNREAD_COUNT = {
+  success: false,
+  count: 0,
+  unreadCount: 0,
+  unread: 0,
+  totalUnread: 0,
 };
 
 // ================================================================
@@ -1149,17 +1178,62 @@ export const notifications = {
     );
   },
 
+  // --------------------------------------------------------------
+  // UNREAD COUNT — resilient
+  // --------------------------------------------------------------
+  // The flat route returns 400 on some backends (needs userId
+  // as a query param). We try a few patterns and skip any 4xx
+  // so this never throws or spams the console. Always returns
+  // a `{ count: number, ... }` shape (may be 0 on failure).
+  //
+  // Signature (backward-compatible):
+  //   unreadCount(token)
+  //   unreadCount(token, userId)
+  // --------------------------------------------------------------
+
   unreadCount: async (
-    token = getToken()
+    token = getToken(),
+    userId = null
   ) => {
-    return request(
-      `${API_URL}/api/notifications/unread-count`,
-      {
-        method: "GET",
-        headers:
-          getHeaders(token),
-      }
-    );
+    const actualToken = token || getToken();
+
+    const base = `${API_URL}/api/notifications/unread-count`;
+
+    const urls = [];
+
+    if (userId) {
+      urls.push(
+        `${base}?userId=${encodeURIComponent(userId)}`
+      );
+    }
+
+    urls.push(base);
+
+    if (userId) {
+      urls.push(
+        `${API_URL}/api/notifications/${encodeURIComponent(
+          userId
+        )}/unread-count`
+      );
+
+      urls.push(
+        `${API_URL}/api/users/${encodeURIComponent(
+          userId
+        )}/notifications/unread-count`
+      );
+    }
+
+    const result = await requestWithFallback(urls, {
+      method: "GET",
+      headers: getHeaders(actualToken),
+      skipStatuses: [400, 401, 403, 404],
+    });
+
+    if (result === null) {
+      return { ...EMPTY_UNREAD_COUNT };
+    }
+
+    return result;
   },
 };
 
@@ -1400,17 +1474,51 @@ export const messages = {
     );
   },
 
+  // --------------------------------------------------------------
+  // UNREAD COUNT — resilient
+  // --------------------------------------------------------------
+  // Backend returns 403 on the flat route in some
+  // configurations (role check / middleware). We try path
+  // variations and skip any 4xx, returning 0 on failure.
+  //
+  // Signature (backward-compatible):
+  //   unreadCount(token)
+  //   unreadCount(token, userId)
+  // --------------------------------------------------------------
+
   unreadCount: async (
-    token = getToken()
+    token = getToken(),
+    userId = null
   ) => {
-    return request(
-      `${API_URL}/api/messages/unread-count`,
-      {
-        method: "GET",
-        headers:
-          getHeaders(token),
-      }
-    );
+    const actualToken = token || getToken();
+
+    const base = `${API_URL}/api/messages/unread-count`;
+
+    const urls = [base];
+
+    if (userId) {
+      urls.push(
+        `${base}?userId=${encodeURIComponent(userId)}`
+      );
+
+      urls.push(
+        `${API_URL}/api/messages/${encodeURIComponent(
+          userId
+        )}/unread-count`
+      );
+    }
+
+    const result = await requestWithFallback(urls, {
+      method: "GET",
+      headers: getHeaders(actualToken),
+      skipStatuses: [400, 401, 403, 404],
+    });
+
+    if (result === null) {
+      return { ...EMPTY_UNREAD_COUNT };
+    }
+
+    return result;
   },
 };
 
